@@ -1,0 +1,265 @@
+.page {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.breadcrumb a {
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+.breadcrumb a:hover {
+  color: var(--foreground);
+}
+.breadcrumb [aria-current] {
+  color: var(--foreground);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.media {
+  position: relative;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2rem;
+}
+
+.badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  z-index: 1;
+}
+
+.badge_new {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.badge_bestseller {
+  background: var(--foreground);
+  color: white;
+  border-color: var(--foreground);
+}
+
+.badge_limited {
+  background: var(--warning);
+  color: white;
+  border-color: var(--warning);
+}
+
+.info {
+  padding-top: 1rem;
+}
+
+.category {
+  display: inline-block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+}
+
+.name {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+
+.ratingRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.rating > span[aria-hidden] {
+  color: var(--warning);
+}
+
+.price {
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 1.5rem;
+}
+
+.longDescription {
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.details {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+.details li {
+  padding: 0.75rem 0;
+  font-size: 0.9rem;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+}
+
+.details li::before {
+  content: "—";
+  color: var(--accent);
+  margin-right: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.qty button {
+  background: transparent;
+  border: none;
+  width: 40px;
+  height: 44px;
+  font-size: 1.1rem;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.qty button:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.qty button:disabled {
+  color: var(--muted-light);
+  cursor: not-allowed;
+}
+
+.qtyValue {
+  min-width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.addButton {
+  flex: 1;
+  min-width: 220px;
+  background: var(--foreground);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 0 1.5rem;
+  height: 46px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background 0.15s ease;
+}
+
+.addButton:hover {
+  background: var(--accent);
+}
+
+.shipping {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.shipping dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.shipping dd {
+  font-size: 0.9rem;
+  color: var(--foreground);
+}
+
+.related {
+  margin-top: 5rem;
+}
+
+.relatedTitle {
+  font-size: 1.75rem;
+  margin-bottom: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 820px) {
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .info {
+    padding-top: 0;
+  }
+}

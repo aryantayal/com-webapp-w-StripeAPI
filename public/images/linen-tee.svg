@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="teeBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5f1ea"/>
+      <stop offset="1" stop-color="#e8e0d1"/>
+    </linearGradient>
+    <linearGradient id="teeBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8f5ee"/>
+      <stop offset="1" stop-color="#e3d8c3"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#teeBg)"/>
+  <g transform="translate(80 90)">
+    <path d="M60 40 L110 10 Q120 0 130 10 L150 30 Q170 10 180 10 L200 30 L210 10 Q220 0 230 10 L260 30 L260 60 L230 75 L230 220 Q230 235 215 235 L75 235 Q60 235 60 220 L60 75 L30 60 L30 30 Z" fill="url(#teeBody)" stroke="#0f766e" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M120 30 Q145 55 170 30" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="145" cy="115" r="1.8" fill="#0f766e"/>
+    <circle cx="145" cy="135" r="1.8" fill="#0f766e"/>
+  </g>
+</svg>

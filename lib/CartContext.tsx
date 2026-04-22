@@ -1,68 +1,146 @@
 "use client";
-import { createContext, useContext, useState } from "react";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { CartContextType, CartItem, Product } from "@/types";
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const STORAGE_KEY = "nimbus:cart:v1";
+const SHIPPING_THRESHOLD_CENTS = 15000;
+const SHIPPING_FLAT_CENTS = 900;
+const TAX_RATE = 0.08;
+
+function loadCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
 
-  const addToCart = (product: Product) => {
-    setItems((prevItems) => {
-      console.log("Previous items: ", prevItems);
-      const existingItem = prevItems.find((item) => item.id === product.id);
-      console.log("Existing item: ", existingItem);
-      if (existingItem) {
-        const updatedItems = prevItems.map((item) =>
+  useEffect(() => {
+    setItems(loadCart());
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Storage unavailable (private mode, quota). Cart stays session-only.
+    }
+  }, [items, isHydrated]);
+
+  const addToCart = useCallback((product: Product) => {
+    setItems((prev) => {
+      const existing = prev.find((item) => item.id === product.id);
+      if (existing) {
+        return prev.map((item) =>
           item.id === product.id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
-        console.log("Updated items: ", updatedItems);
-        return updatedItems;
-      } else {
-        const newItems = [...prevItems, { ...product, quantity: 1 }];
-        console.log("New items: ", newItems);
-        return newItems;
       }
+      return [...prev, { ...product, quantity: 1 }];
     });
-  };
-  const removeFromCart = (productId: string) => {
-    setItems((prevItems) => prevItems.filter((item) => item.id !== productId));
-  };
-  const getCartItemsQuantity = () => {
-    return items.reduce((total, item) => total + item.quantity, 0);
-  };
-  const updateQuantity = (productId: string, quantity: number) => {
-    setItems((prevItems) =>
-      prevItems.map((item) =>
+  }, []);
+
+  const removeFromCart = useCallback((productId: string) => {
+    setItems((prev) => prev.filter((item) => item.id !== productId));
+  }, []);
+
+  const updateQuantity = useCallback((productId: string, quantity: number) => {
+    setItems((prev) => {
+      if (quantity <= 0) {
+        return prev.filter((item) => item.id !== productId);
+      }
+      return prev.map((item) =>
         item.id === productId ? { ...item, quantity } : item
-      )
-    );
-  };
-  const getCartTotal = () => {
-    return items.reduce((total, item) => total + item.price * item.quantity, 0);
-  };
-  return (
-    <CartContext.Provider
-      value={{
-        items,
-        addToCart,
-        removeFromCart,
-        updateQuantity,
-        getCartTotal,
-        getCartItemsQuantity,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+      );
+    });
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setItems([]);
+  }, []);
+
+  const getCartItemsQuantity = useCallback(
+    () => items.reduce((total, item) => total + item.quantity, 0),
+    [items]
   );
+
+  const getCartSubtotal = useCallback(
+    () =>
+      items.reduce((total, item) => total + item.price * item.quantity, 0),
+    [items]
+  );
+
+  const getCartTotal = useCallback(() => {
+    const subtotal = items.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0
+    );
+    if (subtotal === 0) return 0;
+    const shipping =
+      subtotal >= SHIPPING_THRESHOLD_CENTS ? 0 : SHIPPING_FLAT_CENTS;
+    const tax = Math.round(subtotal * TAX_RATE);
+    return subtotal + shipping + tax;
+  }, [items]);
+
+  const value = useMemo<CartContextType>(
+    () => ({
+      items,
+      addToCart,
+      removeFromCart,
+      updateQuantity,
+      clearCart,
+      getCartItemsQuantity,
+      getCartSubtotal,
+      getCartTotal,
+      isHydrated,
+    }),
+    [
+      items,
+      addToCart,
+      removeFromCart,
+      updateQuantity,
+      clearCart,
+      getCartItemsQuantity,
+      getCartSubtotal,
+      getCartTotal,
+      isHydrated,
+    ]
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCart() {
-  const context = useContext(CartContext);
-  if (context === undefined) {
+  const ctx = useContext(CartContext);
+  if (!ctx) {
     throw new Error("useCart must be used within a CartProvider");
   }
-  return context;
+  return ctx;
 }
+
+export const CART_CONSTANTS = {
+  SHIPPING_THRESHOLD_CENTS,
+  SHIPPING_FLAT_CENTS,
+  TAX_RATE,
+} as const;
